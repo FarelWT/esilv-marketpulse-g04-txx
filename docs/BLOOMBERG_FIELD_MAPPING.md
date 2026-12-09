@@ -42,3 +42,24 @@ These are teaching wrapper keys, not Bloomberg LIVE field mnemonics.
 - Expected canonical reference:
   data/sample/bloomberg_reference_expected.json
 - No live Bloomberg connectivity is claimed.
+
+
+## Canonical data validation
+
+| Field | Python type |
+|---|---|
+| date | str |
+| ticker | str |
+| open | float |
+| high | float |
+| low | float |
+| close | float |
+| volume | int |
+
+- Dates use YYYY-MM-DD format.
+- Canonical tickers are AAPL and SP500.
+- Bloomberg identifiers are AAPL US Equity and SPX Index.
+- Provider identifiers remain in the provider layer.
+- Missing observations must not be fabricated.
+- Analytics remain independent of the provider.
+- APPROVED_SAMPLE does not demonstrate live connectivity.
