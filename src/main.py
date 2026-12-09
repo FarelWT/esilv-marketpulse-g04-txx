@@ -1,60 +1,115 @@
-from pathlib import Path
-import csv
-import json
+from providers.yahoo_provider import (
+    fetch_yahoo_prices,
+    YAHOO_SYMBOLS,
+)
 
+from analytics import (
+    align_series,
+    calculate_period_return,
+    calculate_base_100,
+    calculate_relative_performance,
+)
 
-DATA_DIR = Path("data/sample")
-
-# These starter values mirror config/settings.yml.
-# settings.yml is a human-readable configuration contract in the CORE.
-# Parsing YAML is optional and is not required by the 18-hour lab sequence.
-LOOKBACK_LABEL = "1 month"
-INTERVAL_LABEL = "Daily"
-
-
-def load_instruments():
-    with open(DATA_DIR / "instruments.json", encoding="utf-8") as file:
-        return json.load(file)
-
-
-def load_prices():
-    with open(DATA_DIR / "prices.csv", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
-
-
-def filter_prices(prices, ticker):
-    return [row for row in prices if row["ticker"] == ticker]
 
 
 def main():
-    instruments = load_instruments()
-    prices = load_prices()
+    s = build_market_snapshot()
 
+    print("===== MARKETPULSE =====")
+    print("Provider:", s["provider"])
+    print("Instrument:", s["instrument"])
+    print("Benchmark:", s["benchmark"])
+    print("Lookback:", s["lookback"])
+    print("Interval:", s["interval"])
+
+    print(
+        f"Instrument return: "
+        f"{s['instrument_return']:+.2f}%"
+    )
+    print(
+        f"Benchmark return: "
+        f"{s['benchmark_return']:+.2f}%"
+    )
+    print(
+        f"Relative performance: "
+        f"{s['relative_performance']:+.2f} pts"
+    )
+
+
+
+
+
+from providers.bloomberg_provider import (
+    fetch_bloomberg_prices,
+    provider_label
+)
+
+from analytics import (
+    align_series,
+    calculate_period_return,
+    calculate_relative_performance,
+    calculate_base_100
+)
+
+
+
+def build_market_snapshot():
+    from providers.bloomberg_provider import (
+        fetch_bloomberg_prices,
+        provider_label
+    )
+
+    from analytics import (
+        align_series,
+        calculate_period_return,
+        calculate_relative_performance,
+        calculate_base_100
+    )
+
+    instruments = load_instruments()
     instrument = instruments["instrument"]
     benchmark = instruments["benchmark"]
 
-    instrument_prices = filter_prices(prices, instrument["ticker"])
-    benchmark_prices = filter_prices(prices, benchmark["ticker"])
+    a, b = align_series(
+        fetch_bloomberg_prices(instrument["ticker"]),
+        fetch_bloomberg_prices(benchmark["ticker"])
+    )
 
-    instrument_latest = instrument_prices[-1]
-    benchmark_latest = benchmark_prices[-1]
+    if not a or not b:
+        raise ValueError("No common market observations")
 
-    print("=== MarketPulse ===")
-    print()
-    print("Instrument")
-    print(f"{instrument['ticker']} - {instrument['name']}")
-    print(f"Last price: {instrument_latest['close']} {instrument['currency']}")
-    print()
-    print("Benchmark")
-    print(f"{benchmark['ticker']} - {benchmark['name']}")
-    print(f"Last level: {benchmark_latest['close']}")
-    print()
-    print(f"Period: {LOOKBACK_LABEL}")
-    print(f"Interval: {INTERVAL_LABEL}")
-    print()
-    print("Observations")
-    print(f"{instrument['ticker']}: {len(instrument_prices)}")
-    print(f"{benchmark['ticker']}: {len(benchmark_prices)}")
+    ar = calculate_period_return(a)
+    br = calculate_period_return(b)
+
+    return {
+        "provider": provider_label(),
+        "lookback": "1 month",
+        "interval": "Daily",
+        "instrument": instrument,
+        "benchmark": benchmark,
+        "instrument_return": ar,
+        "benchmark_return": br,
+        "relative_performance":
+            calculate_relative_performance(ar, br),
+        "instrument_base_100": calculate_base_100(a),
+        "benchmark_base_100": calculate_base_100(b)
+    }
+
+
+
+
+
+def load_instruments():
+    import json
+    from pathlib import Path
+
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "data/sample/instruments.json"
+    )
+
+    with path.open() as f:
+        return json.load(f)
 
 
 if __name__ == "__main__":
