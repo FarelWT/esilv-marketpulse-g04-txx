@@ -48,4 +48,31 @@ def fetch_raw_bloomberg_history(identifier, start_date, end_date):
 
 
 def normalize_bloomberg_history(raw_data, canonical_ticker):
-    raise NotImplementedError("Bloomberg LIVE is not implemented")    
+    raise NotImplementedError("Bloomberg LIVE is not implemented") 
+
+def fetch_bloomberg_prices(canonical_ticker):
+    identifier = BLOOMBERG_IDENTIFIERS[canonical_ticker]
+
+    if ACCESS_MODE == "APPROVED_SAMPLE":
+        payload = load_bloomberg_reference_sample()
+
+        series = find_reference_series(
+            payload,
+            identifier
+        )
+
+        if series["canonical_ticker"] != canonical_ticker:
+            raise ValueError(
+                f"Sample ticker mismatch for {identifier}"
+            )
+
+        return normalize_reference_series(series)
+
+    raise NotImplementedError("Bloomberg LIVE is not implemented")
+
+
+def provider_label():
+    if ACCESS_MODE == "LIVE":
+        return "Bloomberg - LIVE"
+
+    return "Bloomberg stage - APPROVED_SAMPLE"   
