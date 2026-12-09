@@ -84,5 +84,73 @@ def main():
     print("\n=== TD08 validation successful ===")
 
 
+
+
+from providers.bloomberg_provider import (
+    fetch_bloomberg_prices,
+    provider_label
+)
+
+from analytics import (
+    align_series,
+    calculate_period_return,
+    calculate_relative_performance,
+    calculate_base_100
+)
+
+
+def build_market_snapshot():
+
+    instrument = {
+        "ticker": "AAPL",
+        "name": "Apple Inc."
+    }
+
+    benchmark = {
+        "ticker": "SP500",
+        "name": "S&P 500"
+    }
+
+    instrument_prices = fetch_bloomberg_prices("AAPL")
+    benchmark_prices = fetch_bloomberg_prices("SP500")
+
+    instrument_prices, benchmark_prices = align_series(
+        instrument_prices,
+        benchmark_prices
+    )
+
+    if not instrument_prices or not benchmark_prices:
+        raise ValueError("No common market observations")
+
+    instrument_return = calculate_period_return(
+        instrument_prices
+    )
+
+    benchmark_return = calculate_period_return(
+        benchmark_prices
+    )
+
+    return {
+        "provider": provider_label(),
+        "lookback": "1mo",
+        "interval": "1d",
+        "instrument": instrument,
+        "benchmark": benchmark,
+        "instrument_return": instrument_return,
+        "benchmark_return": benchmark_return,
+        "relative_performance": calculate_relative_performance(
+            instrument_return,
+            benchmark_return
+        ),
+        "instrument_base_100": calculate_base_100(
+            instrument_prices
+        ),
+        "benchmark_base_100": calculate_base_100(
+            benchmark_prices
+        )
+    }
+
+
+
 if __name__ == "__main__":
     main()
