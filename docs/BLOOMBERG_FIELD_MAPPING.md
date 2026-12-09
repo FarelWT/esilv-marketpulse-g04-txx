@@ -16,4 +16,16 @@ Live connectivity: not demonstrated
 | Benchmark | SP500 | SPX Index |
 ## Field mapping
 
+| MarketPulse field | Source field or mapping | Status / notes |
+|---|---|---|
+| date | observation_date | String, YYYY-MM-DD |
+| ticker | Application mapping | AAPL or SP500 |
+| open | open_value | Convert to float |
+| high | high_value | Convert to float |
+| low | low_value | Convert to float |
+| close | close_value | Convert to float |
+| volume | volume_value | Convert to int |
+
+The source fields are teaching wrapper keys from the
+approved sample, not Bloomberg LIVE field mnemonics.
 ## TD10 handoff
