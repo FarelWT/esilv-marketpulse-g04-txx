@@ -44,6 +44,14 @@ def normalize_price_row(row):
     }
 
 
+def get_first_date(prices):
+    return prices[0]["date"]
+
+
+def get_last_date(prices):
+    return prices[-1]["date"]
+
+
 def main():
     instruments = load_instruments()
     prices = load_prices()
@@ -76,6 +84,8 @@ def main():
     print("Market configuration")
     print(f"Period   : {LOOKBACK_LABEL}")
     print(f"Interval : {INTERVAL_LABEL}")
+    print(f"First date   : {get_first_date(aligned_instrument)}")
+    print(f"Last date    : {get_last_date(aligned_instrument)}")
     print()
     print("Instrument")
     print(f"{instrument['ticker']} - {instrument['name']}")
