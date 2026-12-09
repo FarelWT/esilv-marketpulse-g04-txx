@@ -50,4 +50,4 @@ approved sample, not Bloomberg LIVE field mnemonics.
   from data/sample/prices.csv.
 - Expected canonical reference:
   data/sample/bloomberg_reference_expected.json
-- Live connectivity: not demonstrated.
+- Live connectivity: not demonstrated.ta

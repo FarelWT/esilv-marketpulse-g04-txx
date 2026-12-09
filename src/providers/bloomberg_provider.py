@@ -24,3 +24,28 @@ def find_reference_series(payload, provider_identifier):
     raise ValueError(
         f"Approved Bloomberg-stage series not found: {provider_identifier}"
     )
+
+
+def normalize_reference_series(series):
+    rows = []
+
+    for obs in series["observations"]:
+        rows.append({
+            "date": obs["observation_date"],
+            "ticker": series["canonical_ticker"],
+            "open": float(obs["open_value"]),
+            "high": float(obs["high_value"]),
+            "low": float(obs["low_value"]),
+            "close": float(obs["close_value"]),
+            "volume": int(obs["volume_value"]),
+        })
+
+    return rows
+
+
+def fetch_raw_bloomberg_history(identifier, start_date, end_date):
+    raise NotImplementedError("Bloomberg LIVE is not implemented")
+
+
+def normalize_bloomberg_history(raw_data, canonical_ticker):
+    raise NotImplementedError("Bloomberg LIVE is not implemented")    
