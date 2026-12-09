@@ -7,14 +7,15 @@ from analytics import (
     calculate_period_return,
     calculate_relative_performance,
 )
-from providers.yahoo_provider import fetch_yahoo_prices
 
+from providers.bloomberg_provider import (
+    fetch_bloomberg_prices,
+    provider_label,
+)
 
 DATA_DIR = Path("data/sample")
-YAHOO_SYMBOLS = {"AAPL": "AAPL", "SP500": "^GSPC"}
-PERIOD = "1mo"
-INTERVAL = "1d"
-
+LOOKBACK_LABEL = "1 month"
+INTERVAL_LABEL = "Daily"
 
 def main():
     with (DATA_DIR / "instruments.json").open(encoding="utf-8") as file:
@@ -25,22 +26,14 @@ def main():
     instrument_ticker = instrument["ticker"]
     benchmark_ticker = benchmark["ticker"]
 
-    instrument_prices = fetch_yahoo_prices(
-        symbol=YAHOO_SYMBOLS[instrument_ticker],
-        canonical_ticker=instrument_ticker,
-        period=PERIOD,
-        interval=INTERVAL,
-    )
-    benchmark_prices = fetch_yahoo_prices(
-        symbol=YAHOO_SYMBOLS[benchmark_ticker],
-        canonical_ticker=benchmark_ticker,
-        period=PERIOD,
-        interval=INTERVAL,
-    )
+    instrument_prices = fetch_bloomberg_prices(instrument_ticker)
+
+    benchmark_prices = fetch_bloomberg_prices(benchmark_ticker)
 
     aligned_instrument, aligned_benchmark = align_series(
         instrument_prices, benchmark_prices
     )
+
     if not aligned_instrument:
         raise SystemExit("AAPL and SP500 have no common trading dates.")
 
@@ -51,7 +44,7 @@ def main():
     benchmark_base_100 = calculate_base_100(aligned_benchmark)
 
     print("=== MarketPulse ===")
-    print("Provider: Yahoo Finance via yfinance")
+    print(f"Provider: {provider_label()}")
     print("Period: 1 month")
     print("Interval: Daily")
     print(f"Common trading dates: {len(aligned_instrument)}")
