@@ -8,6 +8,7 @@ from analytics import (
     calculate_period_return,
     calculate_relative_performance,
 )
+from providers.yahoo_provider import YAHOO_SYMBOLS, fetch_yahoo_prices
 
 DATA_DIR = Path("data/sample")
 
@@ -16,6 +17,9 @@ DATA_DIR = Path("data/sample")
 # Parsing YAML is optional and is not required by the 18-hour lab sequence.
 LOOKBACK_LABEL = "1 month"
 INTERVAL_LABEL = "Daily"
+YAHOO_PERIOD = "1mo"
+YAHOO_INTERVAL = "1d"
+PROVIDER_LABEL = "Yahoo Finance via yfinance"
 
 
 def load_instruments():
@@ -52,22 +56,31 @@ def get_last_date(prices):
     return prices[-1]["date"]
 
 
+def fetch_market_prices(canonical_ticker):
+    return fetch_yahoo_prices(
+        symbol=YAHOO_SYMBOLS[canonical_ticker],
+        canonical_ticker=canonical_ticker,
+        period=YAHOO_PERIOD,
+        interval=YAHOO_INTERVAL,
+    )
+
+
 def main():
     instruments = load_instruments()
-    prices = load_prices()
-
-    normalized_prices = [normalize_price_row(row) for row in prices]
 
     instrument = instruments["instrument"]
     benchmark = instruments["benchmark"]
 
-    instrument_prices = filter_prices(normalized_prices, instrument["ticker"])
-    benchmark_prices = filter_prices(normalized_prices, benchmark["ticker"])
+    instrument_prices = fetch_market_prices(instrument["ticker"])
+    benchmark_prices = fetch_market_prices(benchmark["ticker"])
 
     aligned_instrument, aligned_benchmark = align_series(
         instrument_prices,
         benchmark_prices,
     )
+
+    if not aligned_instrument:
+        raise ValueError("No common dates between instrument and benchmark")
 
     instrument_return = calculate_period_return(aligned_instrument)
     benchmark_return = calculate_period_return(aligned_benchmark)
@@ -81,19 +94,20 @@ def main():
 
     print("=== MarketPulse ===")
     print()
+    print("Provider")
+    print(PROVIDER_LABEL)
+    print()
     print("Market configuration")
-    print(f"Period   : {LOOKBACK_LABEL}")
-    print(f"Interval : {INTERVAL_LABEL}")
-    print(f"First date   : {get_first_date(aligned_instrument)}")
-    print(f"Last date    : {get_last_date(aligned_instrument)}")
+    print(f"Instrument : {instrument['ticker']} - {instrument['name']}")
+    print(f"Benchmark  : {benchmark['ticker']} - {benchmark['name']}")
+    print(f"Period     : {LOOKBACK_LABEL}")
+    print(f"Interval   : {INTERVAL_LABEL}")
+    print(f"First date : {get_first_date(aligned_instrument)}")
+    print(f"Last date  : {get_last_date(aligned_instrument)}")
+    print(f"Common observations : {len(aligned_instrument)}")
     print()
-    print("Instrument")
-    print(f"{instrument['ticker']} - {instrument['name']}")
-    print(f"Period return : {instrument_return:.2f}%")
-    print()
-    print("Benchmark")
-    print(f"{benchmark['ticker']} - {benchmark['name']}")
-    print(f"Period return : {benchmark_return:.2f}%")
+    print(f"Instrument return : {instrument_return:+.2f}%")
+    print(f"Benchmark return  : {benchmark_return:+.2f}%")
     print()
     print("Relative performance")
     print(
@@ -112,6 +126,7 @@ def main():
         f"{benchmark_base_100[0]['value']:.2f} -> "
         f"{benchmark_base_100[-1]['value']:.2f}"
     )
+
 
 if __name__ == "__main__":
     main()
