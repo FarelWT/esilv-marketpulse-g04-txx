@@ -26,10 +26,33 @@ context = html.Div([
     html.P(f"Lookback: {lookback}"),
     html.P(f"Interval: {interval}"),
 ])
+
+def indicator(title, text):
+    return html.Div([
+        html.H3(title),
+        html.P(text)
+    ])
+
+performance = html.Div([
+    indicator(
+        "Instrument Return",
+        f"{instrument_return:+.2f}%"
+    ),
+    indicator(
+        "Benchmark Return",
+        f"{benchmark_return:+.2f}%"
+    ),
+    indicator(
+        "Relative Performance",
+        f"{relative_performance:+.2f} pts"
+    ),
+])
+
 app.layout = html.Div([
     html.H1("MarketPulse"),
     html.P("Instrument vs Benchmark market comparison"),
     context,
+    performance,
 ])
 
 if __name__ == "__main__":
