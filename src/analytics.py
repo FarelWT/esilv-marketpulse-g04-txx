@@ -71,3 +71,5 @@ def calculate_daily_returns(prices):
         })
 
     return returns
+
+    
