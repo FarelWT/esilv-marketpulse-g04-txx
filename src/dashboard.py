@@ -48,12 +48,32 @@ performance = html.Div([
     ),
 ])
 
+figure = go.Figure()
+
+for series, meta in (
+    (instrument_base_100, instrument),
+    (benchmark_base_100, benchmark),
+):
+    figure.add_trace(go.Scatter(
+        x=[row["date"] for row in series],
+        y=[row["value"] for row in series],
+        mode="lines",
+        name=meta["ticker"],
+    ))
+
+figure.update_layout(
+    title="Instrument vs Benchmark - Base 100",
+    xaxis_title="Date",
+    yaxis_title="Base 100"
+)
+
+
 app.layout = html.Div([
     html.H1("MarketPulse"),
     html.P("Instrument vs Benchmark market comparison"),
     context,
     performance,
+    dcc.Graph(figure=figure),
 ])
-
 if __name__ == "__main__":
     app.run(debug=False)
