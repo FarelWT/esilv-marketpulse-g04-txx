@@ -475,3 +475,52 @@ This README intentionally does not display CI, security, release or license badg
 **Course:** MESIFI472326 - Python, Git, Linux  
 **School:** ESILV - A4  
 **Use case:** MarketPulse - Multi-Source Financial Market Data Dashboard
+
+
+## MarketPulse Final Release
+
+### Team 04
+
+- Riyad
+- Jaafar
+- Armand
+
+### Project objective
+
+Compare Apple (AAPL) with the S&P 500 benchmark.
+
+### Installation
+
+    python -m pip install -r requirements.txt
+
+### Run the application
+
+    python src/main.py
+
+### Launch the dashboard
+
+    python src/dashboard.py
+
+### Financial indicators
+
+- Instrument return
+- Benchmark return
+- Relative performance
+- Base-100 comparison
+
+### Architecture
+
+Provider -> Canonical market data -> Analytics
+-> Shared market snapshot -> Terminal and Dashboard
+
+### Validation
+
+    python tests/test_td07.py
+    python -m unittest discover -s tests
+
+### Data transparency
+
+Yahoo Finance provides external market data.
+
+Bloomberg APPROVED_SAMPLE uses approved reference
+data and does not demonstrate live Bloomberg connectivity.
