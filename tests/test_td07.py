@@ -5,8 +5,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from main import load_prices, normalize_price_row
-from main import load_instruments, filter_prices
+from legacy_td07 import load_prices, normalize_price_row
+from legacy_td07 import load_instruments, filter_prices
 
 from analytics import (
     align_series,

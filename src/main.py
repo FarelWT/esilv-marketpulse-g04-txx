@@ -11,77 +11,105 @@ from analytics import (
 )
 
 
+
 def main():
-    instrument_prices = fetch_yahoo_prices(
-        symbol=YAHOO_SYMBOLS["AAPL"],
-        canonical_ticker="AAPL",
-        period="1mo",
-        interval="1d",
+    s = build_market_snapshot()
+
+    print("===== MARKETPULSE =====")
+    print("Provider:", s["provider"])
+    print("Instrument:", s["instrument"])
+    print("Benchmark:", s["benchmark"])
+    print("Lookback:", s["lookback"])
+    print("Interval:", s["interval"])
+
+    print(
+        f"Instrument return: "
+        f"{s['instrument_return']:+.2f}%"
+    )
+    print(
+        f"Benchmark return: "
+        f"{s['benchmark_return']:+.2f}%"
+    )
+    print(
+        f"Relative performance: "
+        f"{s['relative_performance']:+.2f} pts"
     )
 
-    benchmark_prices = fetch_yahoo_prices(
-        symbol=YAHOO_SYMBOLS["SP500"],
-        canonical_ticker="SP500",
-        period="1mo",
-        interval="1d",
+
+
+
+
+from providers.bloomberg_provider import (
+    fetch_bloomberg_prices,
+    provider_label
+)
+
+from analytics import (
+    align_series,
+    calculate_period_return,
+    calculate_relative_performance,
+    calculate_base_100
+)
+
+
+
+def build_market_snapshot():
+    from providers.bloomberg_provider import (
+        fetch_bloomberg_prices,
+        provider_label
     )
 
-    print("=== MarketPulse - TD08 ===")
-    print("Provider: Yahoo Finance via yfinance")
-
-    print("\n=== Market configuration ===")
-    print("Instrument: AAPL - Apple Inc.")
-    print("Benchmark: SP500 - S&P 500")
-    print("Period: 1 month")
-    print("Interval: Daily")
-
-    print("\n=== Yahoo market data ===")
-    print(f"AAPL: {len(instrument_prices)} observations")
-    print(f"SP500: {len(benchmark_prices)} observations")
-    print(instrument_prices[0])
-    print(benchmark_prices[0])
-
-    instrument, benchmark = align_series(
-        instrument_prices,
-        benchmark_prices,
+    from analytics import (
+        align_series,
+        calculate_period_return,
+        calculate_relative_performance,
+        calculate_base_100
     )
 
-    assert instrument and benchmark
-    assert len(instrument) == len(benchmark)
-    assert all(
-        i["date"] == b["date"]
-        for i, b in zip(instrument, benchmark)
+    instruments = load_instruments()
+    instrument = instruments["instrument"]
+    benchmark = instruments["benchmark"]
+
+    a, b = align_series(
+        fetch_bloomberg_prices(instrument["ticker"]),
+        fetch_bloomberg_prices(benchmark["ticker"])
     )
 
-    instrument_return = calculate_period_return(instrument)
-    benchmark_return = calculate_period_return(benchmark)
+    if not a or not b:
+        raise ValueError("No common market observations")
 
-    relative = calculate_relative_performance(
-        instrument_return,
-        benchmark_return,
+    ar = calculate_period_return(a)
+    br = calculate_period_return(b)
+
+    return {
+        "provider": provider_label(),
+        "lookback": "1 month",
+        "interval": "Daily",
+        "instrument": instrument,
+        "benchmark": benchmark,
+        "instrument_return": ar,
+        "benchmark_return": br,
+        "relative_performance":
+            calculate_relative_performance(ar, br),
+        "instrument_base_100": calculate_base_100(a),
+        "benchmark_base_100": calculate_base_100(b)
+    }
+
+
+
+
+
+def load_instruments():
+    import json
+    from pathlib import Path
+
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "data/sample/instruments.json"
     )
 
-    instrument_base = calculate_base_100(instrument)
-    benchmark_base = calculate_base_100(benchmark)
-
-    assert instrument_base[0]["value"] == 100
-    assert benchmark_base[0]["value"] == 100
-
-    print("\n=== Aligned observations ===")
-    print(f"Common dates: {len(instrument)}")
-    print(f"Start: {instrument[0]['date']}")
-    print(f"End: {instrument[-1]['date']}")
-
-    print("\n=== Performance comparison ===")
-    print(f"Instrument return: {instrument_return:.2f}%")
-    print(f"Benchmark return: {benchmark_return:.2f}%")
-    print(f"Relative performance: {relative:+.2f} percentage points")
-
-    print("\n=== Base 100 ===")
-    print(f"AAPL: 100 -> {instrument_base[-1]['value']:.2f}")
-    print(f"SP500: 100 -> {benchmark_base[-1]['value']:.2f}")
-
-    print("\n=== TD08 validation successful ===")
+    with path.open() as f:
+        return json.load(f)
 
 
 if __name__ == "__main__":
