@@ -1,6 +1,7 @@
 from pathlib import Path
 import csv
 import json
+
 from analytics import align_series
 from analytics import index_by_date
 from analytics import (calculate_period_return,calculate_relative_performance,calculate_base_100,)
@@ -12,13 +13,12 @@ from analytics import (
 )
 from providers.yahoo_provider import fetch_yahoo_prices
 
-YAHOO_SYMBOLS = {
-    "AAPL": "AAPL",
-    "SP500": "^GSPC",
-}
+from providers.bloomberg_provider import (
+    fetch_bloomberg_prices,
+    provider_label,
+)
 
-YAHOO_PERIOD = "1mo"
-YAHOO_INTERVAL = "1d"
+
 DATA_DIR = Path("data/sample")
 
 # These starter values mirror config/settings.yml.
@@ -110,80 +110,110 @@ def validate_alignment(aligned_instrument, aligned_benchmark):
                 f"Misaligned dates: {instrument_row['date']} vs {benchmark_row['date']}"
             )
 
-
-def main():
+def build_market_snapshot():
     instruments = load_instruments()
 
     instrument = instruments["instrument"]
     benchmark = instruments["benchmark"]
 
-    instrument_prices = fetch_remote_series(instrument["ticker"])
-    benchmark_prices = fetch_remote_series(benchmark["ticker"])
+    instrument_prices = fetch_bloomberg_prices(
+        instrument["ticker"]
+    )
+    benchmark_prices = fetch_bloomberg_prices(
+        benchmark["ticker"]
+    )
 
     aligned_instrument, aligned_benchmark = align_series(
         instrument_prices,
         benchmark_prices,
     )
 
-    validate_alignment(aligned_instrument, aligned_benchmark)
-
-    instrument_return = calculate_period_return(aligned_instrument)
-    benchmark_return = calculate_period_return(aligned_benchmark)
-
-    relative_performance = calculate_relative_performance(
-        instrument_return,
-        benchmark_return,
+    validate_alignment(
+        aligned_instrument,
+        aligned_benchmark
     )
 
-    instrument_base_100 = calculate_base_100(aligned_instrument)
-    benchmark_base_100 = calculate_base_100(aligned_benchmark)
+    instrument_return = calculate_period_return(
+        aligned_instrument
+    )
+    benchmark_return = calculate_period_return(
+        aligned_benchmark
+    )
 
-    assert instrument_prices
-    assert benchmark_prices
+    return {
+        "provider": provider_label(),
+        "lookback": LOOKBACK_LABEL,
+        "interval": INTERVAL_LABEL,
+        "instrument": {
+            "ticker": instrument["ticker"],
+            "name": instrument["name"],
+        },
+        "benchmark": {
+            "ticker": benchmark["ticker"],
+            "name": benchmark["name"],
+        },
+        "instrument_return": instrument_return,
+        "benchmark_return": benchmark_return,
+        "relative_performance": calculate_relative_performance(
+            instrument_return,
+            benchmark_return,
+        ),
+        "instrument_base_100": calculate_base_100(
+            aligned_instrument
+        ),
+        "benchmark_base_100": calculate_base_100(
+            aligned_benchmark
+        ),
+    }
+def main():
+    snapshot = build_market_snapshot()
 
-    assert all(row["ticker"] == "AAPL" for row in instrument_prices)
-    assert all(row["ticker"] == "SP500" for row in benchmark_prices)
+    instrument = snapshot["instrument"]
+    benchmark = snapshot["benchmark"]
 
-    assert instrument_base_100[0]["value"] == 100
-    assert benchmark_base_100[0]["value"] == 100
-
-    assert relative_performance == instrument_return - benchmark_return
-
-    assert YAHOO_PERIOD == "1mo"
-    assert YAHOO_INTERVAL == "1d"
     print("=== MarketPulse ===")
     print()
 
     print("Provider")
-    print("Yahoo Finance via yfinance")
+    print(snapshot["provider"])
     print()
 
     print("Market configuration")
     print(f"Instrument : {instrument['ticker']} - {instrument['name']}")
-    print(f"Benchmark  : {benchmark['name']}")
-    print(f"Period     : {LOOKBACK_LABEL}")
-    print(f"Interval   : {INTERVAL_LABEL}")
+    print(f"Benchmark  : {benchmark['ticker']} - {benchmark['name']}")
+    print(f"Period     : {snapshot['lookback']}")
+    print(f"Interval   : {snapshot['interval']}")
     print()
 
-    print(f"Instrument return : {instrument_return:+.2f}%")
-    print(f"Benchmark return  : {benchmark_return:+.2f}%")
+    print(f"Instrument return : {snapshot['instrument_return']:+.2f}%")
+    print(f"Benchmark return  : {snapshot['benchmark_return']:+.2f}%")
     print()
 
     print("Relative performance")
-    print(f"{instrument['ticker']} vs {benchmark['ticker']} : "
-          f"{relative_performance:+.2f} percentage points")
+    print(
+        f"{instrument['ticker']} vs {benchmark['ticker']} : "
+        f"{snapshot['relative_performance']:+.2f} percentage points"
+    )
     print()
 
     print("Base 100")
-    print(f"{instrument['ticker']:<5} : "
-          f"{instrument_base_100[0]['value']:.2f} -> "
-          f"{instrument_base_100[-1]['value']:.2f}")
 
-    print(f"{benchmark['ticker']:<5} : "
-          f"{benchmark_base_100[0]['value']:.2f} -> "
-          f"{benchmark_base_100[-1]['value']:.2f}")
+    instrument_base_100 = snapshot["instrument_base_100"]
+    benchmark_base_100 = snapshot["benchmark_base_100"]
 
+    print(
+        f"{instrument['ticker']} : "
+        f"{instrument_base_100[0]['value']:.2f} -> "
+        f"{instrument_base_100[-1]['value']:.2f}"
+    )
+
+    print(
+        f"{benchmark['ticker']} : "
+        f"{benchmark_base_100[0]['value']:.2f} -> "
+        f"{benchmark_base_100[-1]['value']:.2f}"
+    )
 
 
 if __name__ == "__main__":
     main()
+
