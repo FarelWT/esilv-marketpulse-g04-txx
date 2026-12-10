@@ -14,6 +14,7 @@ REFERENCE_SAMPLE = Path("data/sample/bloomberg_reference_sample.json")
 
 # ---- APPROVED_SAMPLE path ----
 
+
 def load_bloomberg_reference_sample(path=REFERENCE_SAMPLE):
     with open(path, encoding="utf-8") as file:
         return json.load(file)
@@ -23,9 +24,7 @@ def find_reference_series(payload, provider_identifier):
     for series in payload["series"]:
         if series["provider_identifier"] == provider_identifier:
             return series
-    raise ValueError(
-        f"Approved Bloomberg-stage series not found: {provider_identifier}"
-    )
+    raise ValueError(f"Approved Bloomberg-stage series not found: {provider_identifier}")
 
 
 def normalize_reference_series(series):
@@ -46,6 +45,7 @@ def normalize_reference_series(series):
 
 # ---- LIVE path: only with the instructor-approved Bloomberg environment ----
 
+
 def fetch_raw_bloomberg_history(identifier, start_date, end_date):
     raise NotImplementedError(
         "LIVE Bloomberg access is only available in the instructor-approved environment"
@@ -59,6 +59,7 @@ def normalize_bloomberg_history(raw_data, canonical_ticker):
 
 
 # ---- Public entry point ----
+
 
 def fetch_bloomberg_prices(canonical_ticker):
     identifier = BLOOMBERG_IDENTIFIERS[canonical_ticker]
