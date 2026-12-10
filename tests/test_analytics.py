@@ -81,6 +81,7 @@ def test_calculate_period_return_empty():
     with pytest.raises(IndexError):
         calculate_period_return([])
 
+
 def test_calculate_base_100_empty():
     with pytest.raises(ValueError):
         calculate_base_100([])
