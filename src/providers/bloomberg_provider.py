@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
-ACCESS_MODE = "APPROVED_SAMPLE" # or "LIVE" - must match docs/BLOOMBERG_FIELD_MAPPING.md
+
+ACCESS_MODE = "APPROVED_SAMPLE"  # or "LIVE" - must match docs/BLOOMBERG_FIELD_MAPPING.md
 
 BLOOMBERG_IDENTIFIERS = {
     "AAPL": "AAPL US Equity",
@@ -15,6 +16,7 @@ def load_bloomberg_reference_sample(path=REFERENCE_SAMPLE):
     with open(path, encoding="utf-8") as file:
         return json.load(file)
 
+
 def find_reference_series(payload, provider_identifier):
     for series in payload["series"]:
         if series["provider_identifier"] == provider_identifier:
@@ -22,9 +24,8 @@ def find_reference_series(payload, provider_identifier):
     raise ValueError(f"Approved Bloomberg-stage series not found: {provider_identifier}")
 
 
-
 def normalize_reference_series(series):
-# Teaching wrapper keys -> canonical keys. NOT Bloomberg field mnemonics.
+    # Teaching wrapper keys -> canonical keys. NOT Bloomberg field mnemonics.
     return [
         {
             "date": obs["observation_date"],
@@ -38,13 +39,15 @@ def normalize_reference_series(series):
         for obs in series["observations"]
     ]
 
+
 # ---- LIVE path: body supplied or demonstrated by the instructor ----
 def fetch_raw_bloomberg_history(identifier, start_date, end_date):
-    raise NotImplementedError # never replace with a guessed internet package
+    raise NotImplementedError  # never replace with a guessed internet package
 
 
-def normalize_bloomberg_history(raw_data, canonical_ticker):
-    ... # use ONLY the field names recorded in docs/BLOOMBERG_FIELD_MAPPING.md
+def normalize_bloomberg_history(
+    raw_data, canonical_ticker
+): ...  # use ONLY the field names recorded in docs/BLOOMBERG_FIELD_MAPPING.md
 
 
 # ---- Public entry point ----
@@ -55,8 +58,10 @@ def fetch_bloomberg_prices(canonical_ticker):
         if series["canonical_ticker"] != canonical_ticker:
             raise ValueError(f"Sample ticker mismatch for {identifier}")
         return normalize_reference_series(series)
-    
-    raw_data = fetch_raw_bloomberg_history(identifier, start_date="2026-09-01", end_date="2026-09-30") # 1-month window
+
+    raw_data = fetch_raw_bloomberg_history(
+        identifier, start_date="2026-09-01", end_date="2026-09-30"
+    )  # 1-month window
     return normalize_bloomberg_history(raw_data, canonical_ticker)
 
 
