@@ -17,7 +17,7 @@
   - 5f90e82 feat: add Bloomberg-stage provider with APPROVED_SAMPLE path
   - 940bcf6 chore: record dash and plotly dependencies
   - c4773ce docs: finalize team README for release
-- Pull Request authored: #17 (docs: map Bloomberg stage to MarketPulse)
+- Pull Request authored: #17 (Docs/bloomberg mapping)
 - Reviewed Pull Request: #19
 
 ## Work completed
