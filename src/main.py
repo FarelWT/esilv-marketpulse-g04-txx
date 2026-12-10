@@ -1,60 +1,87 @@
-from pathlib import Path
-import csv
-import json
+from providers.yahoo_provider import (
+    fetch_yahoo_prices,
+    YAHOO_SYMBOLS,
+)
 
-
-DATA_DIR = Path("data/sample")
-
-# These starter values mirror config/settings.yml.
-# settings.yml is a human-readable configuration contract in the CORE.
-# Parsing YAML is optional and is not required by the 18-hour lab sequence.
-LOOKBACK_LABEL = "1 month"
-INTERVAL_LABEL = "Daily"
-
-
-def load_instruments():
-    with open(DATA_DIR / "instruments.json", encoding="utf-8") as file:
-        return json.load(file)
-
-
-def load_prices():
-    with open(DATA_DIR / "prices.csv", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
-
-
-def filter_prices(prices, ticker):
-    return [row for row in prices if row["ticker"] == ticker]
+from analytics import (
+    align_series,
+    calculate_period_return,
+    calculate_base_100,
+    calculate_relative_performance,
+)
 
 
 def main():
-    instruments = load_instruments()
-    prices = load_prices()
+    instrument_prices = fetch_yahoo_prices(
+        symbol=YAHOO_SYMBOLS["AAPL"],
+        canonical_ticker="AAPL",
+        period="1mo",
+        interval="1d",
+    )
 
-    instrument = instruments["instrument"]
-    benchmark = instruments["benchmark"]
+    benchmark_prices = fetch_yahoo_prices(
+        symbol=YAHOO_SYMBOLS["SP500"],
+        canonical_ticker="SP500",
+        period="1mo",
+        interval="1d",
+    )
 
-    instrument_prices = filter_prices(prices, instrument["ticker"])
-    benchmark_prices = filter_prices(prices, benchmark["ticker"])
+    print("=== MarketPulse - TD08 ===")
+    print("Provider: Yahoo Finance via yfinance")
 
-    instrument_latest = instrument_prices[-1]
-    benchmark_latest = benchmark_prices[-1]
+    print("\n=== Market configuration ===")
+    print("Instrument: AAPL - Apple Inc.")
+    print("Benchmark: SP500 - S&P 500")
+    print("Period: 1 month")
+    print("Interval: Daily")
 
-    print("=== MarketPulse ===")
-    print()
-    print("Instrument")
-    print(f"{instrument['ticker']} - {instrument['name']}")
-    print(f"Last price: {instrument_latest['close']} {instrument['currency']}")
-    print()
-    print("Benchmark")
-    print(f"{benchmark['ticker']} - {benchmark['name']}")
-    print(f"Last level: {benchmark_latest['close']}")
-    print()
-    print(f"Period: {LOOKBACK_LABEL}")
-    print(f"Interval: {INTERVAL_LABEL}")
-    print()
-    print("Observations")
-    print(f"{instrument['ticker']}: {len(instrument_prices)}")
-    print(f"{benchmark['ticker']}: {len(benchmark_prices)}")
+    print("\n=== Yahoo market data ===")
+    print(f"AAPL: {len(instrument_prices)} observations")
+    print(f"SP500: {len(benchmark_prices)} observations")
+    print(instrument_prices[0])
+    print(benchmark_prices[0])
+
+    instrument, benchmark = align_series(
+        instrument_prices,
+        benchmark_prices,
+    )
+
+    assert instrument and benchmark
+    assert len(instrument) == len(benchmark)
+    assert all(
+        i["date"] == b["date"]
+        for i, b in zip(instrument, benchmark)
+    )
+
+    instrument_return = calculate_period_return(instrument)
+    benchmark_return = calculate_period_return(benchmark)
+
+    relative = calculate_relative_performance(
+        instrument_return,
+        benchmark_return,
+    )
+
+    instrument_base = calculate_base_100(instrument)
+    benchmark_base = calculate_base_100(benchmark)
+
+    assert instrument_base[0]["value"] == 100
+    assert benchmark_base[0]["value"] == 100
+
+    print("\n=== Aligned observations ===")
+    print(f"Common dates: {len(instrument)}")
+    print(f"Start: {instrument[0]['date']}")
+    print(f"End: {instrument[-1]['date']}")
+
+    print("\n=== Performance comparison ===")
+    print(f"Instrument return: {instrument_return:.2f}%")
+    print(f"Benchmark return: {benchmark_return:.2f}%")
+    print(f"Relative performance: {relative:+.2f} percentage points")
+
+    print("\n=== Base 100 ===")
+    print(f"AAPL: 100 -> {instrument_base[-1]['value']:.2f}")
+    print(f"SP500: 100 -> {benchmark_base[-1]['value']:.2f}")
+
+    print("\n=== TD08 validation successful ===")
 
 
 if __name__ == "__main__":
