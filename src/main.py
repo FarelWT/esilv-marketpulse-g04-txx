@@ -106,6 +106,7 @@ def main():
     print(f"Interval   : {INTERVAL_LABEL}")
     print(f"First date : {get_first_date(aligned_instrument)}")
     print(f"Last date  : {get_last_date(aligned_instrument)}")
+    print(f"Raw observations    : {len(instrument_prices)} / {len(benchmark_prices)}")
     print(f"Common observations : {len(aligned_instrument)}")
     print()
     print(f"Instrument return : {instrument_return:+.2f}%")
