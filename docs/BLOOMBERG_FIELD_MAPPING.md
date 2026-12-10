@@ -15,7 +15,18 @@ _Pending: Checker_
 
 ## Field mapping
 
-_Pending: Builder_
+| MarketPulse field | Source field or mapping | Status / notes |
+|---|---|---|
+| date | observation_date | teaching wrapper key, string "YYYY-MM-DD" |
+| ticker | application mapping (canonical_ticker) | AAPL or SP500, never the Bloomberg identifier |
+| open | open_value | teaching wrapper key, converted to float |
+| high | high_value | teaching wrapper key, converted to float |
+| low | low_value | teaching wrapper key, converted to float |
+| close | close_value | teaching wrapper key, converted to float |
+| volume | volume_value | teaching wrapper key, converted to int; 0 for SPX Index |
+
+The source keys above are teaching wrapper keys from the APPROVED_SAMPLE
+fixture. They are not Bloomberg LIVE field mnemonics.
 
 ## TD10 handoff
 
