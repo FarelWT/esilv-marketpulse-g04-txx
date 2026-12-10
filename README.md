@@ -257,6 +257,23 @@ Instructor reference:
 ```text
 docs/10_BLOOMBERG_INSTRUCTOR_REFERENCE.md
 ```
+### Final team configuration
+
+Our final MarketPulse application uses the Bloomberg stage
+in APPROVED_SAMPLE mode.
+
+- Instrument: AAPL - Apple Inc.
+- Benchmark: SP500 - S&P 500
+- Lookback: 1 month
+- Interval: Daily
+- Data source: `data/sample/bloomberg_reference_sample.json`
+
+The sample contains illustrative teaching values reused
+from `data/sample/prices.csv`.
+
+These values are not certified Bloomberg historical
+observations. Live Bloomberg connectivity has not been
+demonstrated.
 
 ## Student Git workflow
 
