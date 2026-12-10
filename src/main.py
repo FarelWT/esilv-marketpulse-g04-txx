@@ -1,7 +1,17 @@
-from pathlib import Path
 import csv
 import json
+from pathlib import Path
 
+from analytics import (
+    align_series,
+    calculate_base_100,
+    calculate_period_return,
+    calculate_relative_performance,
+)
+from providers.bloomberg_provider import (
+    fetch_bloomberg_prices,
+    provider_label,
+)
 
 DATA_DIR = Path("data/sample")
 
@@ -26,35 +36,159 @@ def filter_prices(prices, ticker):
     return [row for row in prices if row["ticker"] == ticker]
 
 
-def main():
+def get_first_close(prices):
+    """
+    Return the initial close price of a price series as a float.
+    """
+    if not prices:
+        return 0.0
+    return float(prices[0]["close"])
+
+
+def get_last_close(prices):
+    """
+    Return the final close price of a price series as a float.
+    """
+    if not prices:
+        return 0.0
+    return float(prices[-1]["close"])
+
+
+def display_market_summary(asset, prices, show_currency=True):
+    """
+    Display a standardized market summary for any instrument or benchmark.
+
+    Args:
+        asset (dict): Metadata dictionary (containing 'ticker', 'name', 'currency').
+        prices (list): Filtered observation dictionaries.
+        show_currency (bool): Whether to append the currency code to prices.
+    """
+    first_close = get_first_close(prices)
+    last_close = get_last_close(prices)
+    currency_suffix = f" {asset.get('currency', '')}" if show_currency else ""
+
+    print(f"{asset['ticker']} - {asset['name']}")
+    print(f"Observations : {len(prices)}")
+    print(f"First close  : {first_close:.2f}{currency_suffix}")
+    print(f"Last close   : {last_close:.2f}{currency_suffix}")
+
+
+def normalize_price_row(row):
+    return {
+        "date": row["date"],
+        "ticker": row["ticker"],
+        "open": float(row["open"]),
+        "high": float(row["high"]),
+        "low": float(row["low"]),
+        "close": float(row["close"]),
+        "volume": int(row["volume"]),
+    }
+
+
+def validate_alignment(aligned_instrument, aligned_benchmark):
+    if not aligned_instrument:
+        raise ValueError("Aligned instrument series is empty: no common dates.")
+    if not aligned_benchmark:
+        raise ValueError("Aligned benchmark series is empty: no common dates.")
+    if len(aligned_instrument) != len(aligned_benchmark):
+        raise ValueError("Aligned series do not have the same length.")
+
+    for instrument_row, benchmark_row in zip(aligned_instrument, aligned_benchmark, strict=True):
+        if instrument_row["date"] != benchmark_row["date"]:
+            raise ValueError(
+                f"Misaligned dates: {instrument_row['date']} vs {benchmark_row['date']}"
+            )
+
+
+def build_market_snapshot():
     instruments = load_instruments()
-    prices = load_prices()
 
     instrument = instruments["instrument"]
     benchmark = instruments["benchmark"]
 
-    instrument_prices = filter_prices(prices, instrument["ticker"])
-    benchmark_prices = filter_prices(prices, benchmark["ticker"])
+    instrument_prices = fetch_bloomberg_prices(instrument["ticker"])
+    benchmark_prices = fetch_bloomberg_prices(benchmark["ticker"])
 
-    instrument_latest = instrument_prices[-1]
-    benchmark_latest = benchmark_prices[-1]
+    aligned_instrument, aligned_benchmark = align_series(
+        instrument_prices,
+        benchmark_prices,
+    )
+
+    validate_alignment(aligned_instrument, aligned_benchmark)
+
+    instrument_return = calculate_period_return(aligned_instrument)
+    benchmark_return = calculate_period_return(aligned_benchmark)
+
+    return {
+        "provider": provider_label(),
+        "lookback": LOOKBACK_LABEL,
+        "interval": INTERVAL_LABEL,
+        "instrument": {
+            "ticker": instrument["ticker"],
+            "name": instrument["name"],
+        },
+        "benchmark": {
+            "ticker": benchmark["ticker"],
+            "name": benchmark["name"],
+        },
+        "instrument_return": instrument_return,
+        "benchmark_return": benchmark_return,
+        "relative_performance": calculate_relative_performance(
+            instrument_return,
+            benchmark_return,
+        ),
+        "instrument_base_100": calculate_base_100(aligned_instrument),
+        "benchmark_base_100": calculate_base_100(aligned_benchmark),
+    }
+
+
+def main():
+    snapshot = build_market_snapshot()
+
+    instrument = snapshot["instrument"]
+    benchmark = snapshot["benchmark"]
 
     print("=== MarketPulse ===")
     print()
-    print("Instrument")
-    print(f"{instrument['ticker']} - {instrument['name']}")
-    print(f"Last price: {instrument_latest['close']} {instrument['currency']}")
+
+    print("Provider")
+    print(snapshot["provider"])
     print()
-    print("Benchmark")
-    print(f"{benchmark['ticker']} - {benchmark['name']}")
-    print(f"Last level: {benchmark_latest['close']}")
+
+    print("Market configuration")
+    print(f"Instrument : {instrument['ticker']} - {instrument['name']}")
+    print(f"Benchmark  : {benchmark['ticker']} - {benchmark['name']}")
+    print(f"Period     : {snapshot['lookback']}")
+    print(f"Interval   : {snapshot['interval']}")
     print()
-    print(f"Period: {LOOKBACK_LABEL}")
-    print(f"Interval: {INTERVAL_LABEL}")
+
+    print(f"Instrument return : {snapshot['instrument_return']:+.2f}%")
+    print(f"Benchmark return  : {snapshot['benchmark_return']:+.2f}%")
     print()
-    print("Observations")
-    print(f"{instrument['ticker']}: {len(instrument_prices)}")
-    print(f"{benchmark['ticker']}: {len(benchmark_prices)}")
+
+    print("Relative performance")
+    print(
+        f"{instrument['ticker']} vs {benchmark['ticker']} : "
+        f"{snapshot['relative_performance']:+.2f} percentage points"
+    )
+    print()
+
+    print("Base 100")
+
+    instrument_base_100 = snapshot["instrument_base_100"]
+    benchmark_base_100 = snapshot["benchmark_base_100"]
+
+    print(
+        f"{instrument['ticker']} : "
+        f"{instrument_base_100[0]['value']:.2f} -> "
+        f"{instrument_base_100[-1]['value']:.2f}"
+    )
+
+    print(
+        f"{benchmark['ticker']} : "
+        f"{benchmark_base_100[0]['value']:.2f} -> "
+        f"{benchmark_base_100[-1]['value']:.2f}"
+    )
 
 
 if __name__ == "__main__":
