@@ -100,6 +100,8 @@ def main():
     print("Market configuration")
     print(f"Instrument : {instrument['ticker']} - {instrument['name']}")
     print(f"Benchmark  : {benchmark['ticker']} - {benchmark['name']}")
+    print(f"Currency   : {instrument['currency']}")
+    print(f"Markets    : {instrument['market']} / {benchmark['market']}")
     print(f"Period     : {LOOKBACK_LABEL}")
     print(f"Interval   : {INTERVAL_LABEL}")
     print(f"First date : {get_first_date(aligned_instrument)}")
