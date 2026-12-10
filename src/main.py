@@ -1,6 +1,5 @@
-
-from pathlib import Path
 import json
+from pathlib import Path
 
 from analytics import (
     align_series,
@@ -8,7 +7,6 @@ from analytics import (
     calculate_period_return,
     calculate_relative_performance,
 )
-
 from providers.bloomberg_provider import (
     fetch_bloomberg_prices,
     provider_label,
@@ -34,9 +32,7 @@ def build_market_snapshot():
     instrument_prices = fetch_bloomberg_prices(instrument["ticker"])
     benchmark_prices = fetch_bloomberg_prices(benchmark["ticker"])
 
-    aligned_instrument, aligned_benchmark = align_series(
-        instrument_prices, benchmark_prices
-    )
+    aligned_instrument, aligned_benchmark = align_series(instrument_prices, benchmark_prices)
 
     if not aligned_instrument:
         raise ValueError("AAPL and SP500 have no common trading dates.")
@@ -58,9 +54,7 @@ def build_market_snapshot():
         },
         "instrument_return": instrument_return,
         "benchmark_return": benchmark_return,
-        "relative_performance": calculate_relative_performance(
-            instrument_return, benchmark_return
-        ),
+        "relative_performance": calculate_relative_performance(instrument_return, benchmark_return),
         "instrument_base_100": calculate_base_100(aligned_instrument),
         "benchmark_base_100": calculate_base_100(aligned_benchmark),
     }
