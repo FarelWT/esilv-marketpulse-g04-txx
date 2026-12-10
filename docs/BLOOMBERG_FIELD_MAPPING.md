@@ -36,4 +36,15 @@ fixture. They are not Bloomberg LIVE field mnemonics.
 
 ## TD10 handoff
 
-_Pending: Integrator_
+- Access mode: APPROVED_SAMPLE
+- Instrument identifier: AAPL US Equity -> canonical ticker AAPL
+- Benchmark identifier: SPX Index -> canonical ticker SP500
+- Date representation: string "YYYY-MM-DD" in observation_date
+- Input structure: JSON object with a "series" list; each series has role,
+  canonical_ticker, provider_identifier and an "observations" list
+- Missing fields: none; volume_value is 0 for every SPX Index observation
+- Special normalization notes: SPX Index prices are stored as integers in the
+  sample (for example 6600) and must be converted with float(); volume with int();
+  the ticker comes from canonical_ticker, never from provider_identifier
+- Expected canonical reference (APPROVED_SAMPLE only):
+  data/sample/bloomberg_reference_expected.json
