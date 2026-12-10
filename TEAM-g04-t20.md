@@ -10,6 +10,8 @@ Copy this file to `TEAM.md` in your team repository and complete it before start
 
 ## Members
 
+| Full name | GitHub username |
+|---|---|
 | Russell FOLEFACK ZEBAZE | @Russell-9 |
 | Kavinthan RASENTHIRAM | @kavinthanrasenthiram |
 | Lina ABBES | @abbeslina-create |
