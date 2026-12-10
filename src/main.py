@@ -2,22 +2,17 @@ from pathlib import Path
 import csv
 import json
 
-from analytics import align_series
-from analytics import index_by_date
-from analytics import (calculate_period_return,calculate_relative_performance,calculate_base_100,)
 from analytics import (
     align_series,
     calculate_base_100,
     calculate_period_return,
     calculate_relative_performance,
 )
-from providers.yahoo_provider import fetch_yahoo_prices
 
 from providers.bloomberg_provider import (
     fetch_bloomberg_prices,
     provider_label,
 )
-
 
 DATA_DIR = Path("data/sample")
 
@@ -85,15 +80,6 @@ def normalize_price_row(row):
         "close": float(row["close"]),
         "volume": int(row["volume"]),
     }
-
-
-def fetch_remote_series(canonical_ticker):
-    return fetch_yahoo_prices(
-        symbol=YAHOO_SYMBOLS[canonical_ticker],
-        canonical_ticker=canonical_ticker,
-        period=YAHOO_PERIOD,
-        interval=YAHOO_INTERVAL,
-    )
 
 
 def validate_alignment(aligned_instrument, aligned_benchmark):
