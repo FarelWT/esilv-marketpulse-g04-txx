@@ -62,6 +62,23 @@ src/dashboard.py Dash presentation of the same snapshot
 - Bloomberg LIVE only works in the instructor-approved Bloomberg environment.
 - In GitHub Codespaces, open the forwarded port 8050 to view the dashboard.
 
+## Continuous integration
+
+- `.github/workflows/ci.yml` runs on every push and pull request: `lint` (ruff check,
+  ruff format --check), then `test` (pytest), only if lint is green.
+- `.github/workflows/release.yml` runs on every merge into `main`: it reuses the CI,
+  then `scripts/next_version.sh` computes the next SemVer tag from the Conventional
+  Commits (`feat:` -> MINOR, `fix:` -> PATCH, `!` -> MAJOR, others -> no tag).
+- `main` is protected: a pull request with green `lint` and `test` is required.
+
+Run the checks locally:
+
+```bash
+ruff check .
+ruff format --check .
+pytest -q
+```
+
 ## Evidence
 
 Individual checkpoint evidence is stored in `evidence/checkpoint-a/`,
