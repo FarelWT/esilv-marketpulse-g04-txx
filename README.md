@@ -188,47 +188,44 @@ present many times
 
 ## Canonical runtime
 
-Terminal:
+Run the following commands from the repository root.
+
+### Terminal
 
 ```bash
 python src/main.py
 ```
 
-Dashboard, introduced in TD11:
+### Dashboard
 
 ```bash
 python src/dashboard.py
 ```
 
-These are the two canonical CORE runtime commands.
+Open http://127.0.0.1:8050/ in your browser.
 
-The instructor starter repository does not necessarily contain every later-stage student file on day one. Files appear progressively during the lab sequence.
+When using GitHub Codespaces, open the forwarded
+port 8050 from the Ports tab.
+
+Stop the dashboard server with Ctrl+C.
+
+Both interfaces consume the same market snapshot
+and display consistent financial results.
 
 ## Installation
 
-The starter TD01-TD02 path uses only the Python standard library.
 
-Later labs add direct dependencies as required.
+The final MarketPulse application requires Python 3
+and the following external dependencies:
 
-When `requirements.txt` contains the dependencies for the current stage:
+- yfinance
+- dash
+- plotly
+
+From the repository root, install the dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
-```
-
-Typical later-stage dependencies include:
-
-```text
-yfinance
-dash
-plotly
-```
-
-The complete dependency model, including standard-library modules, transitive dependencies, Bloomberg environment rules and explicit CORE exclusions, is documented in:
-
-[MarketPulse libraries and dependencies](docs/13_MARKETPULSE_LIBRARIES_AND_DEPENDENCIES.md)
-
-Do not add packages that are not actually required by the implementation.
 
 ## Bloomberg teaching modes
 
@@ -256,7 +253,16 @@ Instructor reference:
 
 ```text
 docs/10_BLOOMBERG_INSTRUCTOR_REFERENCE.md
+
 ```
+
+The required dependencies are listed in `requirements.txt`.
+
+The APPROVED_SAMPLE mode does not require access to a
+Bloomberg terminal or Bloomberg credentials.
+
+Do not add packages that are not actually required
+by the implementation.
 ### Final team configuration
 
 Our final MarketPulse application uses the Bloomberg stage
