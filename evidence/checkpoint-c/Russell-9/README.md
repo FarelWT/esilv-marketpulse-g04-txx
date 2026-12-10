@@ -16,7 +16,20 @@
 
 - Final provider / mode: Bloomberg stage - APPROVED_SAMPLE
 - Live Bloomberg connectivity: not demonstrated
-- Pull Request authored in TD09-TD12: #20 (chore: prepare MarketPulse final release)
+- Pull Request authored in TD09-TD12: #20 (Feature/final integration)
+
+## Clean run (04_reproducible_run.png)
+
+Fresh clone of main in /tmp/marketpulse-repro, new virtual environment:
+
+    git clone -b main https://github.com/Russell-9/esilv-marketpulse-g04-groupe20.git marketpulse-repro
+    cd marketpulse-repro
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
+    python src/main.py
+
+Result: Bloomberg stage - APPROVED_SAMPLE, +6.48%, +2.15%, +4.33 percentage points.
 
 ## Main difficulty
 
