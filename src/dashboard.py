@@ -75,5 +75,6 @@ app.layout = html.Div([
     performance,
     dcc.Graph(figure=figure),
 ])
+
 if __name__ == "__main__":
     app.run(debug=False)

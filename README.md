@@ -204,6 +204,18 @@ These are the two canonical CORE runtime commands.
 
 The instructor starter repository does not necessarily contain every later-stage student file on day one. Files appear progressively during the lab sequence.
 
+For the final team application, run both commands from the repository root.
+
+The Dash dashboard is available at:
+
+```text
+http://127.0.0.1:8050/
+```
+
+In GitHub Codespaces, open the forwarded port 8050 from the Ports tab.
+
+Stop the dashboard server with `Ctrl+C`.
+
 ## Installation
 
 The starter TD01-TD02 path uses only the Python standard library.
@@ -229,6 +241,12 @@ The complete dependency model, including standard-library modules, transitive de
 [MarketPulse libraries and dependencies](docs/13_MARKETPULSE_LIBRARIES_AND_DEPENDENCIES.md)
 
 Do not add packages that are not actually required by the implementation.
+
+For the final team application, the three direct external dependencies listed above are recorded in `requirements.txt`.
+
+Run the installation command from the repository root using Python 3.
+
+The final APPROVED_SAMPLE path does not require access to a Bloomberg terminal or Bloomberg credentials.
 
 ## Bloomberg teaching modes
 
@@ -257,6 +275,30 @@ Instructor reference:
 ```text
 docs/10_BLOOMBERG_INSTRUCTOR_REFERENCE.md
 ```
+
+### Final team configuration
+
+The final provider and access mode used by the team are:
+
+```text
+Provider   : Bloomberg stage - APPROVED_SAMPLE
+Instrument : AAPL - Apple Inc.
+Benchmark  : SP500 - S&P 500
+Lookback   : 1 month
+Interval   : Daily
+```
+
+The approved sample is loaded from:
+
+```text
+data/sample/bloomberg_reference_sample.json
+```
+
+The sample contains illustrative teaching values reused from `data/sample/prices.csv`. They are not certified Bloomberg historical observations.
+
+Live Bloomberg connectivity has not been demonstrated.
+
+The team mapping and normalization rules are documented in [the Bloomberg field mapping](docs/BLOOMBERG_FIELD_MAPPING.md).
 
 ## Student Git workflow
 
@@ -360,6 +402,30 @@ The canonical evidence specification is:
 [Checkpoint and evidence contract](docs/04_CHECKPOINTS_AND_EVIDENCE.md)
 
 Screenshots complement Git history, execution and explanation. They do not replace them.
+
+### Checkpoint C - Individual evidence
+
+Each student stores their own evidence in:
+
+```text
+evidence/checkpoint-c/<github-username>/
+```
+
+Required files:
+
+```text
+README.md
+01_final_market_data.png
+02_dash_dashboard.png
+03_final_pull_request.png
+04_reproducible_run.png
+```
+
+The terminal capture must show the actual provider and access mode. The dashboard capture must show the market context, the three performance values and both base-100 series.
+
+The Pull Request must have been authored by the student during TD09-TD12. The reproducible run must come from a clean environment using the final integrated code.
+
+`05_advanced_deployment.png` is optional and applies only to a legitimate advanced deployment.
 
 ## Starter data
 
