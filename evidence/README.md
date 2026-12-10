@@ -1,69 +1,43 @@
-# Evidence
+# MarketPulse
 
-This directory stores individual MarketPulse checkpoint evidence.
+MarketPulse compares a financial instrument with its market benchmark.
+It computes the period return, a base-100 series and the relative performance,
+and shows them in the terminal and in a Dash dashboard.
 
-The single source of truth for all evidence requirements is:
+## Instrument and benchmark
+- Instrument: AAPL - Apple Inc.
+- Benchmark: SP500 - S&P 500
+- Period: 1 month
+- Interval: Daily
 
-```text
-docs/04_CHECKPOINTS_AND_EVIDENCE.md
+## Data provider
+Bloomberg stage - APPROVED_SAMPLE.
+The data comes from an instructor-approved teaching sample
+(`data/sample/bloomberg_reference_sample.json`).
+Live Bloomberg connectivity is not demonstrated.
+
+## Install
+```bash
+python -m venv .venv
+source .venv/Scripts/activate      # Git Bash on Windows (Linux/WSL: source .venv/bin/activate)
+python -m pip install -r requirements.txt
 ```
 
-That document defines the official filenames, required screenshots, optional evidence, individual README content, live validation principles and security rules.
-
-Do not create a parallel evidence specification in this directory.
-
-## Directory convention
-
-Each student stores evidence under their own GitHub username:
-
-```text
-evidence/
-├── checkpoint-a/
-│   └── <github-username>/
-├── checkpoint-b/
-│   └── <github-username>/
-└── checkpoint-c/
-    └── <github-username>/
+## Run
+```bash
+python src/main.py          # terminal summary
+python src/dashboard.py     # dashboard on http://127.0.0.1:8050/
 ```
 
-Each checkpoint directory must contain the student's checkpoint `README.md` and the evidence files required by the canonical contract.
+Stop the dashboard with `Ctrl+C`.
 
-## Important
+## Environment constraints
+- Run every command from the repository root.
+- A live Bloomberg connection needs an instructor-approved environment.
+  The approved sample does not.
 
-Evidence is collected only for:
+## Architecture
+provider -> canonical rows -> `analytics.py` -> `build_market_snapshot()` -> terminal and dashboard.
 
-- Checkpoint A;
-- Checkpoint B;
-- Checkpoint C.
-
-Do not add screenshots for every TD.
-
-Screenshots complement:
-
-- Git history;
-- Pull Requests;
-- reviews;
-- execution;
-- explanation.
-
-They do not replace those elements.
-
-## Security
-
-Before committing any evidence, inspect it carefully.
-
-Never expose:
-
-- passwords;
-- API keys;
-- access tokens;
-- SSH private keys;
-- Bloomberg credentials;
-- cloud credentials;
-- payment information.
-
-For exact filenames and validation criteria, always return to:
-
-```text
-docs/04_CHECKPOINTS_AND_EVIDENCE.md
-```
+## Evidence
+Checkpoint evidence is stored in `evidence/checkpoint-b/` and `evidence/checkpoint-c/`.
