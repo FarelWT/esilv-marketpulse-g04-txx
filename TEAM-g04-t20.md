@@ -12,9 +12,9 @@ Copy this file to `TEAM.md` in your team repository and complete it before start
 
 | Full name | GitHub username |
 |---|---|
-| Student 1 | @Russell-9 |
-| Student 2 | @kavinthanrasenthiram |
-| Student 3 | @abbeslina-create|
+| Russell FOLEFACK ZEBAZE | @Russell-9 |
+| Kavinthan RASENTHIRAM | @kavinthanrasenthiram |
+| Lina ABBES | @abbeslina-create |
 
 Add a fourth row only if your team has four members.
 
