@@ -2,6 +2,7 @@ import pytest
 
 from analytics import (
     align_series,
+    calculate_average_close,
     calculate_base_100,
     calculate_period_return,
     calculate_relative_performance,
@@ -83,3 +84,8 @@ def test_calculate_period_return_empty():
 def test_calculate_base_100_empty():
     with pytest.raises(ValueError):
         calculate_base_100([])
+
+
+def test_calculate_average_close_known_value():
+    prices = [{"close": 10.0}, {"close": 20.0}]
+    assert calculate_average_close(prices) == pytest.approx(15.0)

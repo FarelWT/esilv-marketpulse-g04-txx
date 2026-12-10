@@ -541,3 +541,34 @@ This README intentionally does not display CI, security, release or license badg
 **Course:** MESIFI472326 - Python, Git, Linux  
 **School:** ESILV - A4  
 **Use case:** MarketPulse - Multi-Source Financial Market Data Dashboard
+
+
+## Continuous Integration and Automatic Versioning
+
+MarketPulse uses GitHub Actions to automate code
+quality checks, unit tests and version management.
+
+### Continuous Integration
+
+The CI workflow contains two jobs:
+
+- Lint: checks code quality and formatting using Ruff.
+- Test: runs unit tests using Pytest after successful lint checks.
+
+### Automatic Versioning
+
+The Release workflow runs after each merge into main.
+Versions follow Semantic Versioning and Conventional Commits.
+
+| Commit type | Version increment |
+| --- | --- |
+| feat: | MINOR |
+| fix: | PATCH |
+| feat!: | MAJOR |
+| docs: | No new tag |
+| test: | No new tag |
+| ci: | No new tag |
+| chore: | No new tag |
+
+The main branch is protected and requires successful
+CI checks before merging.
