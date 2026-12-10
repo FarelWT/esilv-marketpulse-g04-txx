@@ -1,6 +1,6 @@
-from pathlib import Path
 import csv
 import json
+from pathlib import Path
 
 from analytics import (
     align_series,
@@ -8,7 +8,6 @@ from analytics import (
     calculate_period_return,
     calculate_relative_performance,
 )
-
 from providers.bloomberg_provider import (
     fetch_bloomberg_prices,
     provider_label,
@@ -36,6 +35,7 @@ def load_prices():
 def filter_prices(prices, ticker):
     return [row for row in prices if row["ticker"] == ticker]
 
+
 def get_first_close(prices):
     """
     Return the initial close price of a price series as a float.
@@ -43,6 +43,7 @@ def get_first_close(prices):
     if not prices:
         return 0.0
     return float(prices[0]["close"])
+
 
 def get_last_close(prices):
     """
@@ -52,10 +53,11 @@ def get_last_close(prices):
         return 0.0
     return float(prices[-1]["close"])
 
+
 def display_market_summary(asset, prices, show_currency=True):
     """
     Display a standardized market summary for any instrument or benchmark.
-    
+
     Args:
         asset (dict): Metadata dictionary (containing 'ticker', 'name', 'currency').
         prices (list): Filtered observation dictionaries.
@@ -69,6 +71,7 @@ def display_market_summary(asset, prices, show_currency=True):
     print(f"Observations : {len(prices)}")
     print(f"First close  : {first_close:.2f}{currency_suffix}")
     print(f"Last close   : {last_close:.2f}{currency_suffix}")
+
 
 def normalize_price_row(row):
     return {
@@ -90,11 +93,12 @@ def validate_alignment(aligned_instrument, aligned_benchmark):
     if len(aligned_instrument) != len(aligned_benchmark):
         raise ValueError("Aligned series do not have the same length.")
 
-    for instrument_row, benchmark_row in zip(aligned_instrument, aligned_benchmark):
+    for instrument_row, benchmark_row in zip(aligned_instrument, aligned_benchmark, strict=True):
         if instrument_row["date"] != benchmark_row["date"]:
             raise ValueError(
                 f"Misaligned dates: {instrument_row['date']} vs {benchmark_row['date']}"
             )
+
 
 def build_market_snapshot():
     instruments = load_instruments()
@@ -102,29 +106,18 @@ def build_market_snapshot():
     instrument = instruments["instrument"]
     benchmark = instruments["benchmark"]
 
-    instrument_prices = fetch_bloomberg_prices(
-        instrument["ticker"]
-    )
-    benchmark_prices = fetch_bloomberg_prices(
-        benchmark["ticker"]
-    )
+    instrument_prices = fetch_bloomberg_prices(instrument["ticker"])
+    benchmark_prices = fetch_bloomberg_prices(benchmark["ticker"])
 
     aligned_instrument, aligned_benchmark = align_series(
         instrument_prices,
         benchmark_prices,
     )
 
-    validate_alignment(
-        aligned_instrument,
-        aligned_benchmark
-    )
+    validate_alignment(aligned_instrument, aligned_benchmark)
 
-    instrument_return = calculate_period_return(
-        aligned_instrument
-    )
-    benchmark_return = calculate_period_return(
-        aligned_benchmark
-    )
+    instrument_return = calculate_period_return(aligned_instrument)
+    benchmark_return = calculate_period_return(aligned_benchmark)
 
     return {
         "provider": provider_label(),
@@ -144,13 +137,11 @@ def build_market_snapshot():
             instrument_return,
             benchmark_return,
         ),
-        "instrument_base_100": calculate_base_100(
-            aligned_instrument
-        ),
-        "benchmark_base_100": calculate_base_100(
-            aligned_benchmark
-        ),
+        "instrument_base_100": calculate_base_100(aligned_instrument),
+        "benchmark_base_100": calculate_base_100(aligned_benchmark),
     }
+
+
 def main():
     snapshot = build_market_snapshot()
 
@@ -202,4 +193,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
