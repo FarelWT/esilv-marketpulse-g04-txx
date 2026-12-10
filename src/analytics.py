@@ -30,6 +30,9 @@ def calculate_relative_performance(
 
 
 def calculate_base_100(prices):
+    if not prices:
+        raise ValueError("Prices cannot be empty")
+
     first_close = prices[0]["close"]
     result = []
 
