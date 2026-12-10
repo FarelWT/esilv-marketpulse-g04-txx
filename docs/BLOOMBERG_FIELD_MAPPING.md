@@ -11,7 +11,13 @@ APPROVED_SAMPLE
 
 ## Market instruments
 
-_Pending: Checker_
+| Role | Canonical ticker | Bloomberg identifier | Sample observations |
+|---|---|---|---|
+| Instrument | AAPL | AAPL US Equity | 21, from 2026-09-01 to 2026-09-30 |
+| Benchmark | SP500 | SPX Index | 21, from 2026-09-01 to 2026-09-30 |
+
+The canonical tickers stay AAPL and SP500. The Bloomberg identifiers are
+used only at the provider boundary and must never reach analytics.py.
 
 ## Field mapping
 
