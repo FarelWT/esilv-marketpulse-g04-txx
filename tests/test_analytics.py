@@ -35,3 +35,8 @@ def test_align_series_without_common_dates_returns_empty_lists():
     instrument = [row("2026-09-01", 250.0)]
     benchmark = [row("2026-09-02", 6600.0, "SP500")]
     assert align_series(instrument, benchmark) == ([], [])
+
+
+def test_calculate_period_return_empty_list_raises_value_error():
+    with pytest.raises(ValueError):
+        calculate_period_return([])
